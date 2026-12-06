@@ -1,0 +1,74 @@
+body {
+    background-color: #f4f6fa;
+}
+
+.titulo-principal {
+    background: linear-gradient(90deg, #004D98 0%, #A50044 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.lista-ciudades {
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+#mapaRuta {
+    height: 380px;
+    width: 100%;
+    z-index: 1;
+}
+
+.card-header.bg-dark {
+    background-color: #003366 !important;
+    border-bottom: 3px solid #EDBB00;
+}
+
+.card-header.bg-primary {
+    background-color: #004D98 !important;
+    border-bottom: 3px solid #A50044;
+}
+
+.card-header.bg-success {
+    background-color: #A50044 !important;
+    border-bottom: 3px solid #EDBB00;
+}
+
+.list-group-item.active {
+    background-color: #A50044 !important;
+    border-color: #A50044 !important;
+    border-left: 5px solid #EDBB00 !important;
+}
+
+.list-group-item-action:hover:not(.active) {
+    background-color: #eef3fb;
+    color: #004D98;
+}
+
+.btn-primary {
+    background-color: #004D98 !important;
+    border-color: #004D98 !important;
+}
+
+.btn-primary:hover {
+    background-color: #003870 !important;
+}
+
+.btn-success {
+    background-color: #A50044 !important;
+    border-color: #A50044 !important;
+}
+
+.btn-success:hover {
+    background-color: #820036 !important;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 77, 152, 0.08) !important;
+}

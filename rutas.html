@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="rutasApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rutas Turísticas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body ng-controller="RutasControlador">
+
+    <div class="container-fluid py-3 px-4">
+        <h2 class="text-center titulo-principal mb-4">Rutas Turísticas</h2>
+
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-semibold">
+                        1. Seleccione Ciudad
+                    </div>
+                    <div class="list-group list-group-flush lista-ciudades">
+                        <a href="" 
+                           class="list-group-item list-group-item-action ciudad-item"
+                           ng-repeat="c in ciudades"
+                           ng-class="{'active': ciudadSeleccionada && ciudadSeleccionada.id === c.id}"
+                           ng-click="seleccionarCiudad(c)">
+                            <div class="fw-bold">{{ c.nombre }}</div>
+                            <small ng-class="ciudadSeleccionada && ciudadSeleccionada.id === c.id ? 'text-light' : 'text-muted'">
+                                {{ c.pais.nombre }}
+                            </small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">
+                            Rutas en: {{ ciudadSeleccionada ? ciudadSeleccionada.nombre : 'Seleccione una ciudad' }}
+                        </span>
+                        <button class="btn btn-light btn-sm fw-semibold" 
+                                ng-click="abrirFormRuta()" 
+                                ng-disabled="!ciudadSeleccionada">
+                            + Agregar Ruta
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <form ng-if="mostrandoFormRuta" ng-submit="guardarRuta()" class="bg-light p-3 rounded border mb-3">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control form-control-sm" 
+                                           placeholder="Nombre de la ruta" 
+                                           ng-model="rutaForm.nombre" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm" 
+                                            ng-model="rutaForm.tipoId" 
+                                            ng-options="t.id as t.nombre for t in tipos" required>
+                                        <option value="">-- Tipo de ruta --</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control form-control-sm" 
+                                           placeholder="Descripción" 
+                                           ng-model="rutaForm.descripcion">
+                                </div>
+                                <div class="col-md-2 d-flex gap-1">
+                                    <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" ng-click="cancelarFormRuta()">X</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre de la Ruta</th>
+                                        <th>Tipo</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="r in rutas" 
+                                        class="fila-seleccionable"
+                                        ng-class="{'table-primary': rutaSeleccionada && rutaSeleccionada.id === r.id}"
+                                        ng-click="seleccionarRuta(r)">
+                                        <td>{{ r.id }}</td>
+                                        <td class="fw-semibold">{{ r.nombre }}</td>
+                                        <td><span class="badge bg-info text-dark">{{ r.tipo.nombre }}</span></td>
+                                        <td class="text-end" ng-click="$event.stopPropagation()">
+                                            <button class="btn btn-warning btn-sm me-1" ng-click="editarRuta(r)">Editar</button>
+                                            <button class="btn btn-danger btn-sm" ng-click="eliminarRuta(r)">Eliminar</button>
+                                        </td>
+                                    </tr>
+                                    <tr ng-if="rutas.length === 0">
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            No hay rutas registradas para esta ciudad.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">
+                            Paradas de la Ruta: {{ rutaSeleccionada ? rutaSeleccionada.nombre : 'Seleccione una ruta' }}
+                        </span>
+                        <button class="btn btn-light btn-sm fw-semibold" 
+                                ng-click="abrirFormParada()" 
+                                ng-disabled="!rutaSeleccionada">
+                            + Agregar Parada
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <form ng-if="mostrandoFormParada" ng-submit="guardarParada()" class="bg-light p-3 rounded border mb-3">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-1">
+                                    <input type="number" class="form-control form-control-sm" 
+                                           placeholder="Orden" ng-model="paradaForm.orden" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control form-control-sm" 
+                                           placeholder="Nombre parada" ng-model="paradaForm.nombre" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" step="any" class="form-control form-control-sm" 
+                                           placeholder="Latitud" ng-model="paradaForm.latitud" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" step="any" class="form-control form-control-sm" 
+                                           placeholder="Longitud" ng-model="paradaForm.longitud" required>
+                                </div>
+                                <div class="col-md-1">
+                                    <input type="number" class="form-control form-control-sm" 
+                                           placeholder="Min." ng-model="paradaForm.tiempo">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control form-control-sm" 
+                                           placeholder="Descripción corta" ng-model="paradaForm.descripcion">
+                                </div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button type="submit" class="btn btn-success btn-sm">Guardar</button>
+                                <button type="button" class="btn btn-secondary btn-sm" ng-click="cancelarFormParada()">X</button>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Orden</th>
+                                        <th>Parada</th>
+                                        <th>Coordenadas (Lat, Long)</th>
+                                        <th>Tiempo</th>
+                                        <th>Descripción</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="p in paradas | orderBy:'orden'">
+                                        <td>{{ p.id }}</td>
+                                        <td>{{ p.orden }}</td>
+                                        <td class="fw-semibold">{{ p.nombre }}</td>
+                                        <td class="text-muted small">({{ p.latitud }}, {{ p.longitud }})</td>
+                                        <td>{{ p.tiempo }} min</td>
+                                        <td class="text-muted small">{{ p.descripcion }}</td>
+                                        <td class="text-end">
+                                            <button class="btn btn-warning btn-sm me-1" ng-click="editarParada(p)">Editar</button>
+                                            <button class="btn btn-danger btn-sm" ng-click="eliminarParada(p)">Eliminar</button>
+                                        </td>
+                                    </tr>
+                                    <tr ng-if="paradas.length === 0">
+                                        <td colspan="7" class="text-center text-muted py-3">
+                                            No hay paradas registradas para esta ruta.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-semibold">
+                        Mapa de la Ruta: {{ rutaSeleccionada ? rutaSeleccionada.nombre : 'Sin ruta seleccionada' }}
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="mapaRuta"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/servicios/rutasServicio.js"></script>
+    <script src="js/controlador/rutasControlador.js"></script>
+</body>
+</html>
